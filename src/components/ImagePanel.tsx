@@ -28,7 +28,7 @@ export function ImagePanel({ pixels, idle, loading, shakeToken }: Props) {
 
   return (
     <div
-      className={`panel relative aspect-square w-full max-w-[420px] mx-auto overflow-hidden grid place-items-center transition-transform ${
+      className={`panel relative aspect-square w-full max-w-[min(420px,40vh)] sm:max-w-[420px] mx-auto overflow-hidden grid place-items-center transition-transform ${
         shaking ? "animate-pop" : ""
       }`}
     >

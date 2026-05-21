@@ -9,6 +9,12 @@
     height: 100%;
   }
 
+  /* When the mobile keyboard scrolls the focused input into view, keep
+     ~45vh of breathing room above it so the Pokémon image stays visible. */
+  html {
+    scroll-padding-top: calc(40vh + 2rem);
+  }
+
   body {
     background:
       radial-gradient(ellipse at top, rgba(61, 125, 202, 0.15), transparent 60%),
@@ -16,6 +22,9 @@
       #0c0e1f;
     font-family: "JetBrains Mono", ui-monospace, monospace;
     color-scheme: dark;
+    /* Respect iOS safe areas (notch / home indicator) in standalone mode. */
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
   }
 
   /* Crisp pixel-art rendering for pokemon sprites */
