@@ -1,0 +1,68 @@
+import { useEffect, useRef, useState } from "react";
+import { IMG_SIZE, paintPixels } from "../lib/image";
+import { POKEBALL_URL } from "../data/pokemon";
+
+type Props = {
+  pixels: Uint8ClampedArray | null;
+  idle: boolean;
+  loading: boolean;
+  shakeToken: number;
+};
+
+export function ImagePanel({ pixels, idle, loading, shakeToken }: Props) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [shaking, setShaking] = useState(false);
+
+  useEffect(() => {
+    if (pixels && canvasRef.current) {
+      paintPixels(canvasRef.current, pixels);
+    }
+  }, [pixels]);
+
+  useEffect(() => {
+    if (shakeToken === 0) return;
+    setShaking(true);
+    const t = setTimeout(() => setShaking(false), 320);
+    return () => clearTimeout(t);
+  }, [shakeToken]);
+
+  return (
+    <div
+      className={`panel relative aspect-square w-full max-w-[420px] mx-auto overflow-hidden grid place-items-center transition-transform ${
+        shaking ? "animate-pop" : ""
+      }`}
+    >
+      <div
+        className="absolute inset-0 opacity-[0.04] pointer-events-none"
+        style={{
+          backgroundImage:
+            "linear-gradient(transparent 50%, white 50%), linear-gradient(90deg, transparent 50%, white 50%)",
+          backgroundSize: "4px 4px",
+        }}
+      />
+
+      {idle ? (
+        <img
+          src={POKEBALL_URL}
+          alt="Pokéball"
+          className="pixelated w-2/3 drop-shadow-[0_10px_30px_rgba(239,68,68,0.35)] opacity-90"
+        />
+      ) : (
+        <canvas
+          ref={canvasRef}
+          width={IMG_SIZE}
+          height={IMG_SIZE}
+          className="pixelated w-full h-full"
+        />
+      )}
+
+      {loading && (
+        <div className="absolute inset-0 grid place-items-center bg-ink-900/60 backdrop-blur-[2px]">
+          <div className="font-display text-xs text-pokeyellow animate-pulse">
+            COMPUTING SVD…
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

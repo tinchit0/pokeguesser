@@ -1,5 +1,10 @@
-*pyc
-__pycache__
+node_modules
+dist
+.DS_Store
+*.local
+.vite
+
+# Editors / IDEs
 .*
 !.gitignore
 !.gitattributes
