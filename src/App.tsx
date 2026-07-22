@@ -27,6 +27,27 @@ export function App() {
         return;
       }
 
+      // Alt+letter combos work even while the guess input has focus: Alt
+      // suppresses normal character insertion, so they never collide with
+      // typing a Pokémon name.
+      if (e.altKey && !e.ctrlKey && !e.metaKey) {
+        const key = e.key.toLowerCase();
+        if (key === "r") {
+          if (game.isPlaying) {
+            e.preventDefault();
+            game.revealMore();
+          }
+          return;
+        }
+        if (key === "g") {
+          if (game.isPlaying) {
+            e.preventDefault();
+            game.giveUp();
+          }
+          return;
+        }
+      }
+
       if (inInput) return;
 
       if (e.key === "Enter") {
@@ -35,20 +56,6 @@ export function App() {
           comboboxRef.current?.focus();
         } else {
           void game.newGame();
-        }
-        return;
-      }
-      if (e.key === " " || e.code === "Space") {
-        if (game.isPlaying) {
-          e.preventDefault();
-          game.revealMore();
-        }
-        return;
-      }
-      if (e.key.toLowerCase() === "g") {
-        if (game.isPlaying) {
-          e.preventDefault();
-          game.giveUp();
         }
         return;
       }

@@ -62,8 +62,8 @@ export function StatsPanel({
         <KbdRow keys={["Tab"]} label="Autocomplete" />
         <KbdRow keys={["⎋"]} label="Clear search" />
         <KbdRow keys={["/"]} label="Focus search" />
-        <KbdRow keys={["Space"]} label="Reveal more (−1 pt)" />
-        <KbdRow keys={["G"]} label="Give up & reveal" />
+        <KbdRow keys={["Alt+R"]} label="Reveal more (−1 pt)" />
+        <KbdRow keys={["Alt+G"]} label="Give up & reveal" />
       </Section>
     </div>
   );
