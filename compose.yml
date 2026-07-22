@@ -2,7 +2,6 @@ services:
   app:
     build: .
     image: pokeguesser
-    container_name: pokeguesser
     ports:
       - "${PORT:-8000}:80"
     restart: unless-stopped
