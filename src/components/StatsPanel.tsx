@@ -56,7 +56,9 @@ export function StatsPanel({
         </Section>
       )}
 
-      <Section title="Keyboard">
+      {/* Physical-keyboard shortcuts don't apply on touch; the mobile
+          layout has its own on-screen keyboard instead. */}
+      <Section title="Keyboard" className="hidden lg:block">
         <KbdRow keys={["↵"]} label="New game / Submit guess" />
         <KbdRow keys={["↑", "↓"]} label="Navigate suggestions" />
         <KbdRow keys={["Tab"]} label="Autocomplete" />
@@ -72,12 +74,14 @@ export function StatsPanel({
 function Section({
   title,
   children,
+  className,
 }: {
   title: string;
   children: React.ReactNode;
+  className?: string;
 }) {
   return (
-    <div>
+    <div className={className}>
       <div className="text-[10px] uppercase tracking-[0.2em] text-ink-400 mb-2">
         {title}
       </div>

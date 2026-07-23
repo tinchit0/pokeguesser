@@ -200,3 +200,5 @@ export function useSvdGame() {
     giveUp,
   };
 }
+
+export type SvdGame = ReturnType<typeof useSvdGame>;

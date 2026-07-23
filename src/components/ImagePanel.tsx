@@ -7,9 +7,20 @@ type Props = {
   idle: boolean;
   loading: boolean;
   shakeToken: number;
+  /** Overrides the wrapper's sizing classes (width/height/margin). */
+  sizeClassName?: string;
 };
 
-export function ImagePanel({ pixels, idle, loading, shakeToken }: Props) {
+const DEFAULT_SIZE_CLASS =
+  "w-full max-w-[min(420px,40vh)] sm:max-w-[420px] mx-auto";
+
+export function ImagePanel({
+  pixels,
+  idle,
+  loading,
+  shakeToken,
+  sizeClassName = DEFAULT_SIZE_CLASS,
+}: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [shaking, setShaking] = useState(false);
 
@@ -28,7 +39,7 @@ export function ImagePanel({ pixels, idle, loading, shakeToken }: Props) {
 
   return (
     <div
-      className={`panel relative aspect-square w-full max-w-[min(420px,40vh)] sm:max-w-[420px] mx-auto overflow-hidden grid place-items-center transition-transform ${
+      className={`panel relative aspect-square overflow-hidden grid place-items-center transition-[height,max-height,width,max-width,transform] duration-300 ease-out ${sizeClassName} ${
         shaking ? "animate-pop" : ""
       }`}
     >

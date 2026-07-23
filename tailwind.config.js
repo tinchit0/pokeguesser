@@ -37,10 +37,15 @@ export default {
           "50%": { transform: "scale(1.08)" },
           "100%": { transform: "scale(1)" },
         },
+        caretBlink: {
+          "0%, 49%": { opacity: "1" },
+          "50%, 100%": { opacity: "0" },
+        },
       },
       animation: {
         reveal: "reveal 0.25s ease-out",
         pop: "pop 0.3s ease-out",
+        "caret-blink": "caretBlink 1s step-end infinite",
       },
     },
   },
