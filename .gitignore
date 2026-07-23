@@ -1,6 +1,15 @@
-*pyc
-__pycache__
+node_modules
+dist
+.DS_Store
+*.local
+.vite
+*.tsbuildinfo
+
+# Editors / IDEs
 .*
 !.gitignore
 !.gitattributes
 !.gitkeep
+!.claude
+!.dockerignore
+!.github

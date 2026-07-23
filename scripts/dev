@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "▶ Starting dev server..."
+exec npm run dev

@@ -1,0 +1,7 @@
+services:
+  app:
+    build: .
+    image: pokeguesser
+    ports:
+      - "${PORT:-8000}:80"
+    restart: unless-stopped

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+: "${DEPLOY_HOST:?DEPLOY_HOST not set}"
+: "${DEPLOY_PATH:?DEPLOY_PATH not set}"
+
+echo "▶ Building Docker image..."
+docker build -t pokeguesser .
+
+echo "▶ Transferring image to $DEPLOY_HOST..."
+docker save pokeguesser | ssh "$DEPLOY_HOST" "docker load"
+
+echo "▶ Copying compose.yml..."
+scp compose.yml "$DEPLOY_HOST:$DEPLOY_PATH/compose.yml"
+
+echo "▶ Starting service..."
+ssh "$DEPLOY_HOST" "cd $DEPLOY_PATH && docker compose up -d --remove-orphans --force-recreate"
+
+echo "✓ Deployed."
