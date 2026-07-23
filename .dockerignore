@@ -1,0 +1,13 @@
+
+node_modules
+scripts
+dist
+.DS_Store
+*.local
+.vite
+
+# Editors / IDEs
+.*
+!.gitignore
+!.gitattributes
+!.gitkeep

@@ -1,1 +1,0 @@
-{"root":["./src/App.tsx","./src/main.tsx","./src/components/GuessCombobox.tsx","./src/components/Header.tsx","./src/components/ImagePanel.tsx","./src/components/MessageBanner.tsx","./src/components/StatsPanel.tsx","./src/data/pokemon.ts","./src/hooks/useSvdGame.ts","./src/lib/image.ts","./src/lib/storage.ts","./src/lib/svd.ts","./src/workers/svd.worker.ts"],"version":"5.9.3"}

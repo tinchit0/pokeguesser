@@ -3,6 +3,7 @@ dist
 .DS_Store
 *.local
 .vite
+*.tsbuildinfo
 
 # Editors / IDEs
 .*
@@ -10,3 +11,4 @@ dist
 !.gitattributes
 !.gitkeep
 !.claude
+!.dockerignore
