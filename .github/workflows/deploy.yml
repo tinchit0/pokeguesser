@@ -1,6 +1,8 @@
 name: Deploy
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch: {}
 
 jobs:
@@ -15,14 +17,12 @@ jobs:
       - uses: actions/checkout@v4
 
       # Joins the runner to the tailnet so the deploy host resolves via
-      # MagicDNS. Requires an OAuth client (Tailscale admin console ->
-      # Settings -> OAuth clients) scoped to a tag, e.g. tag:ci.
+      # MagicDNS. Requires a reusable auth key (Tailscale admin console ->
+      # Settings -> Keys -> Generate auth key).
       - name: Connect to Tailscale
         uses: tailscale/github-action@v3
         with:
-          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
-          tags: tag:ci
+          authkey: ${{ secrets.TS_AUTHKEY }}
 
       # scripts/deploy shells out to `ssh "$DEPLOY_HOST"` / `scp`, so the
       # runner needs a key and a known_hosts entry for the deploy host.
