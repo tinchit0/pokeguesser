@@ -1,0 +1,37 @@
+name: Deploy
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Joins the runner to the tailnet so `cubito` resolves via MagicDNS.
+      # Requires an OAuth client (Tailscale admin console -> Settings ->
+      # OAuth clients) scoped to a tag, e.g. tag:ci.
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v3
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      # scripts/deploy shells out to `ssh "$DEPLOY_HOST"` / `scp`, so the
+      # runner needs a key and a known_hosts entry for cubito. Locally this
+      # comes from ~/.ssh/config (Host cubito -> User tinchito); here
+      # DEPLOY_HOST is set to the full user@host form instead.
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H cubito >> ~/.ssh/known_hosts
+
+      - name: Deploy
+        env:
+          DEPLOY_HOST: tinchito@cubito
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+        run: ./scripts/deploy
