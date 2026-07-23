@@ -46,4 +46,5 @@ docker run --rm -p 8080:80 pokeguesser
 ## Scoring
 
 Score per win: `max(0, 11 − N)` where `N` is the current rank when you
-guessed right. Your best streak is persisted to `localStorage`.
+guessed right. Giving up scores 0. Total score, average score per game,
+and your best single round are persisted to `localStorage`.

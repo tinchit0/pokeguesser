@@ -1,11 +1,14 @@
 import { POKEBALL_URL } from "../data/pokemon";
 
 type Props = {
-  streak: number;
-  best: number;
+  stats: {
+    total: number;
+    average: number;
+    best: number;
+  };
 };
 
-export function Header({ streak, best }: Props) {
+export function Header({ stats }: Props) {
   return (
     <header className="flex items-center justify-between gap-4 mb-6">
       <div className="flex items-center gap-3">
@@ -27,8 +30,9 @@ export function Header({ streak, best }: Props) {
       </div>
 
       <div className="flex items-stretch gap-2 text-right">
-        <Stat label="Streak" value={streak} accent="text-pokeyellow" />
-        <Stat label="Best" value={best} accent="text-pokeblue" />
+        <Stat label="Total" value={stats.total} accent="text-pokeyellow" />
+        <Stat label="Avg" value={stats.average.toFixed(1)} accent="text-pokeblue" />
+        <Stat label="Best" value={stats.best} accent="text-pokered" />
       </div>
     </header>
   );
@@ -40,7 +44,7 @@ function Stat({
   accent,
 }: {
   label: string;
-  value: number;
+  value: number | string;
   accent: string;
 }) {
   return (

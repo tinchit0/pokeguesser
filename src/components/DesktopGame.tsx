@@ -75,7 +75,7 @@ export function DesktopGame({ game }: { game: SvdGame }) {
   return (
     <div className="min-h-full px-4 py-6 sm:py-10">
       <div className="max-w-5xl mx-auto">
-        <Header streak={game.streak} best={game.best} />
+        <Header stats={game.stats} />
 
         <main className="grid gap-6 lg:grid-cols-[1fr_22rem]">
           <section className="space-y-4">

@@ -209,8 +209,13 @@ export function MobileGame({ game }: { game: SvdGame }) {
 
       <MobileInfoDrawer open={drawerOpen} onClose={closeDrawer}>
         <div className="flex gap-2 mb-4">
-          <MiniStat label="Streak" value={game.streak} accent="text-pokeyellow" />
-          <MiniStat label="Best" value={game.best} accent="text-pokeblue" />
+          <MiniStat label="Total" value={game.stats.total} accent="text-pokeyellow" />
+          <MiniStat
+            label="Avg"
+            value={game.stats.average.toFixed(1)}
+            accent="text-pokeblue"
+          />
+          <MiniStat label="Best" value={game.stats.best} accent="text-pokered" />
         </div>
         <StatsPanel
           rank={game.rank}
@@ -231,7 +236,7 @@ function MiniStat({
   accent,
 }: {
   label: string;
-  value: number;
+  value: number | string;
   accent: string;
 }) {
   return (

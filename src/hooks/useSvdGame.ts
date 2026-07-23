@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { POKEMON, normalize } from "../data/pokemon";
 import { loadPokemonPixels } from "../lib/image";
-import { loadBest, saveBest } from "../lib/storage";
+import { loadStats, saveStats } from "../lib/storage";
 import type { WorkerRequest, WorkerResponse } from "../workers/svd.worker";
 
 export type GameStatus = "idle" | "loading" | "playing" | "won" | "revealed";
@@ -20,8 +20,7 @@ export function useSvdGame() {
   const [rank, setRank] = useState(0);
   const [pixels, setPixels] = useState<Uint8ClampedArray | null>(null);
   const [wrongGuesses, setWrongGuesses] = useState<string[]>([]);
-  const [streak, setStreak] = useState(0);
-  const [best, setBest] = useState(() => loadBest());
+  const [stats, setStats] = useState(() => loadStats());
   const [message, setMessage] = useState<Message>({
     text: "Press ↵ to start a new game",
     variant: "info",
@@ -127,14 +126,15 @@ export function useSvdGame() {
         const score = Math.max(0, MAX_ATTEMPTS_FOR_POINTS + 1 - rank);
         if (solutionPixelsRef.current) setPixels(solutionPixelsRef.current);
         setStatus("won");
-        const nextStreak = streak + 1;
-        setStreak(nextStreak);
-        if (nextStreak > best) {
-          setBest(nextStreak);
-          saveBest(nextStreak);
-        }
+        const nextStats = {
+          gamesPlayed: stats.gamesPlayed + 1,
+          totalScore: stats.totalScore + score,
+          bestRound: Math.max(stats.bestRound, score),
+        };
+        setStats(nextStats);
+        saveStats(nextStats);
         setMessage({
-          text: `It's ${target}! +${score} points · streak ${nextStreak}`,
+          text: `It's ${target}! +${score} points · total ${nextStats.totalScore}`,
           variant: "success",
         });
         return;
@@ -150,7 +150,7 @@ export function useSvdGame() {
       renderAtRank(nextRank);
       setMessage({ text: `Not ${guess}. Try again.`, variant: "error" });
     },
-    [best, rank, renderAtRank, status, streak, target],
+    [rank, renderAtRank, stats, status, target],
   );
 
   const revealMore = useCallback(() => {
@@ -168,16 +168,23 @@ export function useSvdGame() {
     if (status !== "playing" || !target) return;
     if (solutionPixelsRef.current) setPixels(solutionPixelsRef.current);
     setStatus("revealed");
-    setStreak(0);
+    const nextStats = { ...stats, gamesPlayed: stats.gamesPlayed + 1 };
+    setStats(nextStats);
+    saveStats(nextStats);
     setMessage({
-      text: `It was ${target}. Streak reset.`,
+      text: `It was ${target}. +0 points.`,
       variant: "error",
     });
-  }, [status, target]);
+  }, [status, stats, target]);
 
   const potentialScore = Math.max(0, MAX_ATTEMPTS_FOR_POINTS + 1 - rank);
   const isOver = status === "won" || status === "revealed";
   const isPlaying = status === "playing";
+  const displayStats = {
+    total: stats.totalScore,
+    average: stats.gamesPlayed > 0 ? stats.totalScore / stats.gamesPlayed : 0,
+    best: stats.bestRound,
+  };
 
   return {
     status,
@@ -186,8 +193,7 @@ export function useSvdGame() {
     maxRank: MAX_RANK,
     pixels,
     wrongGuesses,
-    streak,
-    best,
+    stats: displayStats,
     message,
     computeDurationMs,
     potentialScore,
