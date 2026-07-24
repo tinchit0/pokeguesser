@@ -17,10 +17,11 @@ export type GuessComboboxHandle = {
 type Props = {
   disabled: boolean;
   onGuess: (name: string) => void;
+  pool: readonly string[];
 };
 
 export const GuessCombobox = forwardRef<GuessComboboxHandle, Props>(
-  function GuessCombobox({ disabled, onGuess }, ref) {
+  function GuessCombobox({ disabled, onGuess, pool }, ref) {
     const [query, setQuery] = useState("");
     const [active, setActive] = useState(0);
     const [open, setOpen] = useState(false);
@@ -32,7 +33,7 @@ export const GuessCombobox = forwardRef<GuessComboboxHandle, Props>(
       clear: () => setQuery(""),
     }));
 
-    const suggestions = useMemo(() => getSuggestions(query), [query]);
+    const suggestions = useMemo(() => getSuggestions(query, pool), [query, pool]);
 
     useEffect(() => {
       setActive(0);

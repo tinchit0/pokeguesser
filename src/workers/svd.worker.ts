@@ -9,23 +9,23 @@ const N = IMG_SIZE; // cols — grayscale image width
 export type WorkerRequest =
   | {
       type: "init";
-      pixels: Uint8ClampedArray; // length = IMG_SIZE * IMG_SIZE (grayscale)
+      // 1 channel (grayscale) or 3 channels (R/G/B), each length = IMG_SIZE * IMG_SIZE
+      channels: Uint8ClampedArray[];
       maxRank: number;
     }
   | { type: "render"; rank: number };
 
 export type WorkerResponse =
-  | { type: "ready"; rank: number; pixels: Uint8ClampedArray; durationMs: number }
-  | { type: "rendered"; rank: number; pixels: Uint8ClampedArray; durationMs: number };
+  | { type: "ready"; rank: number; channels: Uint8ClampedArray[]; durationMs: number }
+  | { type: "rendered"; rank: number; channels: Uint8ClampedArray[]; durationMs: number };
 
-type Cache = {
+type ChannelCache = {
   u: Float64Array;
   q: Float64Array;
   v: Float64Array;
-  maxRank: number;
 };
 
-let cache: Cache | null = null;
+let cache: { channels: ChannelCache[]; maxRank: number } | null = null;
 
 function asFloat64(pixels: Uint8ClampedArray): Float64Array {
   const a = new Float64Array(pixels.length);
@@ -33,11 +33,13 @@ function asFloat64(pixels: Uint8ClampedArray): Float64Array {
   return a;
 }
 
-function render(rank: number): Uint8ClampedArray {
+function render(rank: number): Uint8ClampedArray[] {
   if (!cache) throw new Error("SVD worker not initialized");
-  const out = new Uint8ClampedArray(M * N);
-  reconstructRank(cache.u, cache.q, cache.v, M, N, rank, out);
-  return out;
+  return cache.channels.map((c) => {
+    const out = new Uint8ClampedArray(M * N);
+    reconstructRank(c.u, c.q, c.v, M, N, rank, out);
+    return out;
+  });
 }
 
 self.addEventListener("message", (e: MessageEvent<WorkerRequest>) => {
@@ -45,32 +47,37 @@ self.addEventListener("message", (e: MessageEvent<WorkerRequest>) => {
 
   if (msg.type === "init") {
     const t0 = performance.now();
-    const a = asFloat64(msg.pixels);
-    const { u, q, v } = svd(a, M, N);
-    cache = { u, q, v, maxRank: msg.maxRank };
-    const pixels = render(1);
+    const channels = msg.channels.map((pixels) => svd(asFloat64(pixels), M, N));
+    cache = { channels, maxRank: msg.maxRank };
+    const rendered = render(1);
     const durationMs = performance.now() - t0;
     const response: WorkerResponse = {
       type: "ready",
       rank: 1,
-      pixels,
+      channels: rendered,
       durationMs,
     };
-    (self as DedicatedWorkerGlobalScope).postMessage(response, [pixels.buffer]);
+    (self as DedicatedWorkerGlobalScope).postMessage(
+      response,
+      rendered.map((c) => c.buffer),
+    );
     return;
   }
 
   if (msg.type === "render") {
     const t0 = performance.now();
-    const pixels = render(msg.rank);
+    const rendered = render(msg.rank);
     const durationMs = performance.now() - t0;
     const response: WorkerResponse = {
       type: "rendered",
       rank: msg.rank,
-      pixels,
+      channels: rendered,
       durationMs,
     };
-    (self as DedicatedWorkerGlobalScope).postMessage(response, [pixels.buffer]);
+    (self as DedicatedWorkerGlobalScope).postMessage(
+      response,
+      rendered.map((c) => c.buffer),
+    );
     return;
   }
 });

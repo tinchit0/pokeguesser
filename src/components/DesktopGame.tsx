@@ -6,7 +6,13 @@ import { StatsPanel } from "./StatsPanel";
 import { MessageBanner } from "./MessageBanner";
 import type { SvdGame } from "../hooks/useSvdGame";
 
-export function DesktopGame({ game }: { game: SvdGame }) {
+export function DesktopGame({
+  game,
+  onBack,
+}: {
+  game: SvdGame;
+  onBack: () => void;
+}) {
   const comboboxRef = useRef<GuessComboboxHandle>(null);
 
   // Global keyboard shortcuts
@@ -15,6 +21,12 @@ export function DesktopGame({ game }: { game: SvdGame }) {
       const target = e.target as HTMLElement | null;
       const inInput =
         target?.tagName === "INPUT" || target?.tagName === "TEXTAREA";
+
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onBack();
+        return;
+      }
 
       // '/' focuses the search from anywhere
       if (e.key === "/" && !inInput) {
@@ -63,7 +75,7 @@ export function DesktopGame({ game }: { game: SvdGame }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [game]);
+  }, [game, onBack]);
 
   // When a game starts/restarts, focus the input
   useEffect(() => {
@@ -75,12 +87,12 @@ export function DesktopGame({ game }: { game: SvdGame }) {
   return (
     <div className="min-h-full px-4 py-6 sm:py-10">
       <div className="max-w-5xl mx-auto">
-        <Header stats={game.stats} />
+        <Header stats={game.stats} onBack={onBack} />
 
         <main className="grid gap-6 lg:grid-cols-[1fr_22rem]">
           <section className="space-y-4">
             <ImagePanel
-              pixels={game.pixels}
+              channels={game.channels}
               idle={game.status === "idle"}
               loading={game.status === "loading"}
               shakeToken={game.shakeToken}
@@ -90,6 +102,7 @@ export function DesktopGame({ game }: { game: SvdGame }) {
               ref={comboboxRef}
               disabled={!game.isPlaying}
               onGuess={game.submitGuess}
+              pool={game.pool}
             />
 
             <MessageBanner

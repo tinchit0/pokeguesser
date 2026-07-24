@@ -1,4 +1,4 @@
-import { POKEMON, normalize } from "../data/pokemon";
+import { normalize } from "../data/pokemon";
 
 const MAX_SUGGESTIONS = 6;
 
@@ -11,12 +11,16 @@ function scoreMatch(candidate: string, normQuery: string): number {
   return idx * 100 + candidate.length;
 }
 
-/** Top matching Pokémon names for a (possibly raw, unnormalized) query. */
-export function getSuggestions(query: string, max = MAX_SUGGESTIONS): string[] {
+/** Top matching names from `pool` for a (possibly raw, unnormalized) query. */
+export function getSuggestions(
+  query: string,
+  pool: readonly string[],
+  max = MAX_SUGGESTIONS,
+): string[] {
   const normQuery = normalize(query);
   if (!normQuery) return [];
   const scored: Array<{ name: string; score: number }> = [];
-  for (const name of POKEMON) {
+  for (const name of pool) {
     const score = scoreMatch(normalize(name), normQuery);
     if (score >= 0) scored.push({ name, score });
   }

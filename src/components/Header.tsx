@@ -6,12 +6,25 @@ type Props = {
     average: number;
     best: number;
   };
+  onBack?: () => void;
 };
 
-export function Header({ stats }: Props) {
+export function Header({ stats, onBack }: Props) {
   return (
     <header className="flex items-center justify-between gap-4 mb-6">
       <div className="flex items-center gap-3">
+        {onBack && (
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label="Back to menu"
+            title="Back to menu (Esc)"
+            className="h-9 w-9 shrink-0 rounded-full border border-ink-700 bg-ink-800/80
+              text-ink-300 hover:text-ink-50 active:scale-95 transition"
+          >
+            ←
+          </button>
+        )}
         <img
           src={POKEBALL_URL}
           alt=""

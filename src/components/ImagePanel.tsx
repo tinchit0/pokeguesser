@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { IMG_SIZE, paintPixels } from "../lib/image";
+import { IMG_SIZE, paintChannels } from "../lib/image";
 import { POKEBALL_URL } from "../data/pokemon";
 
 type Props = {
-  pixels: Uint8ClampedArray | null;
+  channels: Uint8ClampedArray[] | null;
   idle: boolean;
   loading: boolean;
   shakeToken: number;
@@ -15,7 +15,7 @@ const DEFAULT_SIZE_CLASS =
   "w-full max-w-[min(420px,40vh)] sm:max-w-[420px] mx-auto";
 
 export function ImagePanel({
-  pixels,
+  channels,
   idle,
   loading,
   shakeToken,
@@ -25,10 +25,10 @@ export function ImagePanel({
   const [shaking, setShaking] = useState(false);
 
   useEffect(() => {
-    if (pixels && canvasRef.current) {
-      paintPixels(canvasRef.current, pixels);
+    if (channels && canvasRef.current) {
+      paintChannels(canvasRef.current, channels);
     }
-  }, [pixels]);
+  }, [channels]);
 
   useEffect(() => {
     if (shakeToken === 0) return;

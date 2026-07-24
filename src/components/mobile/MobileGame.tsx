@@ -11,14 +11,23 @@ const ACTION_BUTTON_CLASS =
   "border border-pokered/60 active:scale-[0.98] transition " +
   "shadow-[0_10px_30px_-10px_rgba(239,68,68,0.7)]";
 
-export function MobileGame({ game }: { game: SvdGame }) {
+export function MobileGame({
+  game,
+  onBack,
+}: {
+  game: SvdGame;
+  onBack: () => void;
+}) {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const srInputRef = useRef<HTMLInputElement>(null);
   const infoButtonRef = useRef<HTMLButtonElement>(null);
 
-  const suggestions = useMemo(() => getSuggestions(query), [query]);
+  const suggestions = useMemo(
+    () => getSuggestions(query, game.pool),
+    [query, game.pool],
+  );
   const isTyping = query.length > 0;
 
   const updateQuery = useCallback((next: string) => {
@@ -74,7 +83,16 @@ export function MobileGame({ game }: { game: SvdGame }) {
 
   return (
     <div className="h-[100dvh] flex flex-col overflow-hidden">
-      <div className="shrink-0 flex justify-end px-4 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-2">
+      <div className="shrink-0 flex justify-between px-4 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-2">
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label="Back to menu"
+          className="h-9 w-9 rounded-full border border-ink-700 bg-ink-800/80
+            text-ink-300 active:scale-95 transition"
+        >
+          ←
+        </button>
         <button
           ref={infoButtonRef}
           type="button"
@@ -101,7 +119,7 @@ export function MobileGame({ game }: { game: SvdGame }) {
 
         <div className="flex-1 min-h-0 min-w-0 w-full flex items-center justify-center">
           <ImagePanel
-            pixels={game.pixels}
+            channels={game.channels}
             idle={game.status === "idle"}
             loading={game.status === "loading"}
             shakeToken={game.shakeToken}
