@@ -6,7 +6,7 @@ export type Stats = {
   bestRound: number;
 };
 
-const DEFAULT_STATS: Stats = { gamesPlayed: 0, totalScore: 0, bestRound: 0 };
+export const DEFAULT_STATS: Stats = { gamesPlayed: 0, totalScore: 0, bestRound: 0 };
 
 export function loadStats(): Stats {
   try {

@@ -27,7 +27,14 @@ export function App() {
   }, [game]);
 
   if (screen === "home") {
-    return <HomeScreen settings={settings} stats={game.stats} onStart={onStart} />;
+    return (
+      <HomeScreen
+        settings={settings}
+        stats={game.stats}
+        onStart={onStart}
+        onResetStats={game.resetStats}
+      />
+    );
   }
 
   return isMobile ? (

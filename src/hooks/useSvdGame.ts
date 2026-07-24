@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { namesForGenerations, normalize } from "../data/pokemon";
 import { loadPokemonChannels } from "../lib/image";
 import type { GameSettings } from "../lib/settings";
-import { loadStats, saveStats } from "../lib/storage";
+import { DEFAULT_STATS, loadStats, saveStats } from "../lib/storage";
 import type { WorkerRequest, WorkerResponse } from "../workers/svd.worker";
 
 export type GameStatus = "idle" | "loading" | "playing" | "won" | "revealed";
@@ -190,6 +190,11 @@ export function useSvdGame(settings: GameSettings) {
     });
   }, [status, stats, target]);
 
+  const resetStats = useCallback(() => {
+    setStats(DEFAULT_STATS);
+    saveStats(DEFAULT_STATS);
+  }, []);
+
   const returnToMenu = useCallback(() => {
     setStatus("idle");
     setTarget(null);
@@ -228,6 +233,7 @@ export function useSvdGame(settings: GameSettings) {
     revealMore,
     giveUp,
     returnToMenu,
+    resetStats,
   };
 }
 

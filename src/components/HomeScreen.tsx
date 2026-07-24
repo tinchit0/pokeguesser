@@ -6,6 +6,7 @@ type Props = {
   settings: GameSettings;
   stats: { total: number; average: number; best: number };
   onStart: (settings: GameSettings) => void;
+  onResetStats: () => void;
 };
 
 const GENERATIONS: { value: Generation; label: string; sub: string }[] = [
@@ -14,7 +15,7 @@ const GENERATIONS: { value: Generation; label: string; sub: string }[] = [
   { value: 3, label: "Gen III", sub: "Hoenn" },
 ];
 
-export function HomeScreen({ settings, stats, onStart }: Props) {
+export function HomeScreen({ settings, stats, onStart, onResetStats }: Props) {
   const [generations, setGenerations] = useState<Generation[]>(
     settings.generations,
   );
@@ -35,6 +36,12 @@ export function HomeScreen({ settings, stats, onStart }: Props) {
   };
 
   const start = () => onStart({ generations, colorMode });
+
+  const resetStats = () => {
+    if (window.confirm("Reset all stats? This can't be undone.")) {
+      onResetStats();
+    }
+  };
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -78,6 +85,15 @@ export function HomeScreen({ settings, stats, onStart }: Props) {
           />
           <MiniStat label="Best" value={stats.best} accent="text-pokered" />
         </div>
+
+        <button
+          type="button"
+          onClick={resetStats}
+          className="-mt-6 text-[10px] uppercase tracking-widest text-ink-500
+            hover:text-pokered transition"
+        >
+          Reset stats
+        </button>
 
         <div className="w-full panel p-4 space-y-4">
           <div>
