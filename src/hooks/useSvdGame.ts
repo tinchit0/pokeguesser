@@ -208,7 +208,7 @@ export function useSvdGame(settings: GameSettings) {
   const isOver = status === "won" || status === "revealed";
   const isPlaying = status === "playing";
   const displayStats = {
-    total: stats.totalScore,
+    games: stats.gamesPlayed,
     average: stats.gamesPlayed > 0 ? stats.totalScore / stats.gamesPlayed : 0,
     best: stats.bestRound,
   };

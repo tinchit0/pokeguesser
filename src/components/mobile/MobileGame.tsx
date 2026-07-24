@@ -227,7 +227,7 @@ export function MobileGame({
 
       <MobileInfoDrawer open={drawerOpen} onClose={closeDrawer}>
         <div className="flex gap-2 mb-4">
-          <MiniStat label="Total" value={game.stats.total} accent="text-pokeyellow" />
+          <MiniStat label="Games" value={game.stats.games} accent="text-pokeyellow" />
           <MiniStat
             label="Avg"
             value={game.stats.average.toFixed(1)}

@@ -2,7 +2,7 @@ import { POKEBALL_URL } from "../data/pokemon";
 
 type Props = {
   stats: {
-    total: number;
+    games: number;
     average: number;
     best: number;
   };
@@ -43,7 +43,7 @@ export function Header({ stats, onBack }: Props) {
       </div>
 
       <div className="flex items-stretch gap-2 text-right">
-        <Stat label="Total" value={stats.total} accent="text-pokeyellow" />
+        <Stat label="Games" value={stats.games} accent="text-pokeyellow" />
         <Stat label="Avg" value={stats.average.toFixed(1)} accent="text-pokeblue" />
         <Stat label="Best" value={stats.best} accent="text-pokered" />
       </div>

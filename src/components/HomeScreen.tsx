@@ -4,7 +4,7 @@ import { saveSettings, type ColorMode, type GameSettings } from "../lib/settings
 
 type Props = {
   settings: GameSettings;
-  stats: { total: number; average: number; best: number };
+  stats: { games: number; average: number; best: number };
   onStart: (settings: GameSettings) => void;
   onResetStats: () => void;
 };
@@ -77,7 +77,7 @@ export function HomeScreen({ settings, stats, onStart, onResetStats }: Props) {
         </div>
 
         <div className="flex gap-2 w-full">
-          <MiniStat label="Total" value={stats.total} accent="text-pokeyellow" />
+          <MiniStat label="Games" value={stats.games} accent="text-pokeyellow" />
           <MiniStat
             label="Avg"
             value={stats.average.toFixed(1)}
